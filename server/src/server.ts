@@ -5,6 +5,7 @@ import { krakenService } from './services/kraken'
 import { fetchMarketHistory } from './services/marketHistory'
 import { pool } from './db'
 import authRoutes from './routes-auth'
+import favoritesRoutes from './routes-favorites'
 
 
 const app = express()
@@ -21,6 +22,9 @@ app.use(sessionMiddleware)
 
 //authentication routes
 app.use('/api/auth', authRoutes)
+
+//user favorites routes
+app.use('/api/favorites', favoritesRoutes)
 
 app.get('/api/health', (_req, res) => {
   res.json({

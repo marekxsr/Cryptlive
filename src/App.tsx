@@ -9,6 +9,7 @@ import type { LivelinePoint } from 'liveline'
 import AuthModal from './components/AuthModal'
 import {getCurrentUser,logoutUser,type AuthUser,} from './services/auth'
 import './styles/auth.css'
+import {getFavorites,addFavorite,removeFavorite,} from './services/favorites'
 
 // Define a type for asset details, including name, icon, and CSS class name.
 type AssetDetails = {
@@ -72,6 +73,30 @@ function App() {
   const [selectedSymbol, setSelectedSymbol] = useState('BTC/USD')
   // Store the cryptocurrency symbols saved to the watchlist.
   const [favorites, setFavorites] = useState<string[]>([])
+
+  //load the authenticated user's favorites from the database.
+useEffect(() => {
+  let isActive = true
+
+  if (!user) {
+    setFavorites([])
+    return
+  }
+
+  getFavorites()
+    .then((response) => {
+      if (isActive) {
+        setFavorites(response.favorites)
+      }
+    })
+    .catch((error) => {
+      console.error('Failed to load favorites:', error)
+    })
+
+  return () => {
+    isActive = false
+  }
+}, [user])
   
   const [view, setView] = useState<'market' | 'portfolio'>('market')// State to manage the current view
   // Store the text entered in the coin search field.
@@ -213,10 +238,18 @@ const filteredMarketData = marketData.filter((ticker) => {
           setSelectedSymbol(symbol)
           setView('market')
         }}
-        onRemoveFavorite={(symbol) => {
-          setFavorites((previous) =>
-            previous.filter((item) => item !== symbol)
-          )
+        onRemoveFavorite={async (symbol) => {
+          try {
+            if (user) {
+              await removeFavorite(symbol)
+            }
+
+            setFavorites((previous) =>
+              previous.filter((item) => item !== symbol)
+            )
+          } catch (error) {
+            console.error('Failed to remove favorite:', error)
+          }
         }}
       />
       ) : (
@@ -273,14 +306,30 @@ const filteredMarketData = marketData.filter((ticker) => {
                       type="button"
                       aria-label={`Favorite ${symbol}`}
                       aria-pressed={favorites.includes(ticker.symbol)}
-                      onClick={(event) => {
+
+                      onClick={async (event) => {
                         event.stopPropagation()
 
-                        setFavorites((previous) =>
-                          previous.includes(ticker.symbol)
-                            ? previous.filter((item) => item !== ticker.symbol)
-                            : [...previous, ticker.symbol]
-                        )
+                        const symbol = ticker.symbol
+                        const isFavorite = favorites.includes(symbol)
+
+                        try {
+                          if (user) {
+                            if (isFavorite) {
+                              await removeFavorite(symbol)
+                            } else {
+                              await addFavorite(symbol)
+                            }
+                          }
+
+                          setFavorites((previous) =>
+                            isFavorite
+                              ? previous.filter((item) => item !== symbol)
+                              : [...previous, symbol]
+                          )
+                        } catch (error) {
+                          console.error('Failed to update favorite:', error)
+                        }
                       }}
                     >
                       ★
