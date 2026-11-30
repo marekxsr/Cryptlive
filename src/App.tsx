@@ -6,7 +6,9 @@ import type { MarketTicker } from './types/market'
 import Portfolio from './pages/Portfolio'
 import { fetchMarketHistory } from './services/marketHistory'
 import type { LivelinePoint } from 'liveline'
-
+import AuthModal from './components/AuthModal'
+import {getCurrentUser,logoutUser,type AuthUser,} from './services/auth'
+import './styles/auth.css'
 
 // Define a type for asset details, including name, icon, and CSS class name.
 type AssetDetails = {
@@ -40,6 +42,28 @@ function formatPrice(price: number): string {
 
 
 function App() {
+  // Store the currently logged-in user or null if not logged in
+  const [user, setUser] = useState<AuthUser | null>(null)
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  useEffect(() => {
+  let isActive = true
+
+  getCurrentUser()
+    .then((response) => {
+      if (isActive) {
+        setUser(response.user)
+      }
+    })
+    .catch(() => {
+      if (isActive) {
+        setUser(null)
+      }
+    })
+
+  return () => {
+    isActive = false
+  }
+}, [])
     // Store historical chart data and the selected timeframe.
   const [chartData, setChartData] = useState<LivelinePoint[]>([])
   const [selectedTimeframe, setSelectedTimeframe] = useState('5m')
@@ -159,7 +183,26 @@ const filteredMarketData = marketData.filter((ticker) => {
         onViewChange={setView}
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
+        user={user}
+        onProfileClick={() => setIsAuthModalOpen(true)}
+        onLogout={async () => {
+        try {
+          await logoutUser()
+          setUser(null)
+        } catch (error) {
+          console.error('Failed to log out:', error)
+        }
+      }}
       />
+        {isAuthModalOpen && (
+          <AuthModal
+            onClose={() => setIsAuthModalOpen(false)}
+            onSuccess={(loggedInUser) => {
+              setUser(loggedInUser)
+              setIsAuthModalOpen(false)
+            }}
+          />
+        )}
 
       {/* Pass the current view and the function to change it as props to the Header component */}
       {view === 'portfolio' ? (// Render the Portfolio component if the current view is portfolio

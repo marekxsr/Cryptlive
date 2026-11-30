@@ -4,16 +4,23 @@ import { sessionMiddleware } from './session'
 import { krakenService } from './services/kraken'
 import { fetchMarketHistory } from './services/marketHistory'
 import { pool } from './db'
+import authRoutes from './routes-auth'
+
 
 const app = express()
-//enable PostgreSQL-backed user sessions.
-app.use(sessionMiddleware)
-
 const PORT = 3001
 
-
-app.use(cors())
+app.use(cors({
+  origin: 'http://localhost:5173',
+  credentials: true,
+}))
 app.use(express.json())
+
+//postgreSQL-backed user sessions
+app.use(sessionMiddleware)
+
+//authentication routes
+app.use('/api/auth', authRoutes)
 
 app.get('/api/health', (_req, res) => {
   res.json({
