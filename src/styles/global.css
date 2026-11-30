@@ -542,17 +542,27 @@ svg {
   }
 
   .asset-row {
-    grid-template-columns: 30px minmax(50px, 1fr) auto;
+    grid-template-columns: 30px minmax(0, 1fr) auto 28px;
+    align-items: center;
+    column-gap: 8px;
   }
 
   .star {
-    display: none;
+    display: flex;
+    opacity: 1;
+    transform: scale(1);
+    border-color: #c4c6c7;
   }
+
+.asset-row .star:not(.active) {
+  color: #888888;
+}
 
   .chart-section {
     padding: 24px;
   }
 }
+
 
 @media (max-width: 700px) {
   .dashboard-layout {
@@ -560,9 +570,14 @@ svg {
   }
 
   .assets-sidebar {
-    display: none;
+    display: block;
+    border-right: none;
+    border-bottom: 1px solid var(--color-border);
+    max-height: 320px;
+    overflow-y: auto;
   }
 }
+
 
 
 
@@ -892,4 +907,19 @@ svg {
   .portfolio-row-header {
     font-size: 9px;
   }
+}
+
+.asset-name-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.asset-name-row .star {
+  display: flex;
+  opacity: 1;
+  transform: none;
+  width: 22px;
+  height: 22px;
+  font-size: 14px;
 }
