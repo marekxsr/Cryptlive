@@ -715,6 +715,18 @@ svg {
   color: var(--color-text-muted);
 }
 
+.market-change .positive {
+  color: var(--color-positive);
+}
+
+.market-change .negative {
+  color: var(--color-negative);
+}
+
+.market-change .neutral {
+  color: var(--color-text-muted);
+}
+
 .market-stats {
   display: grid;
   grid-template-columns: repeat(4, auto);

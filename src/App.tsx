@@ -360,8 +360,8 @@ const filteredMarketData = marketData.filter((ticker) => {
                 <div className="market-change">
                   {selectedTicker && (
                     <>
-                      {selectedTicker.changePct >= 0 ? '▲' : '▼'}{' '}
-                      <span className={selectedTicker.changePct >= 0 ? 'positive' : 'negative'}>
+                      <span className={selectedTicker.changePct > 0 ? 'positive' : selectedTicker.changePct < 0 ? 'negative' : 'neutral'}>
+                        {selectedTicker.changePct > 0 ? '▲' : selectedTicker.changePct < 0 ? '▼' : '—'}{' '}
                         {selectedTicker.changePct >= 0 ? '+' : ''}{selectedTicker.changePct.toFixed(2)}%
                       </span>{' '}
                       <span>24h</span>
