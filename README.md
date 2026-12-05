@@ -162,7 +162,7 @@ and a robots.txt file.
 
 ## Testing
 
-Cryptlive includes 12 automated end-to-end tests using Playwright.
+Cryptlive includes 15 automated end-to-end tests using Playwright.
 
 The tests cover:
 
@@ -174,6 +174,7 @@ The tests cover:
 - Session persistence
 - Adding and removing watchlist assets
 - User logout
+- Guest watchlist and authentication prompts
 
 ### Install the test browser
 
@@ -199,7 +200,7 @@ npm run test:ui
 npm run test:report
 ```
 
-All 12 automated tests passed in Chromium, and the production
+All 15 automated tests passed in Chromium, and the production
 build completed successfully.
 
 Authentication tests create a new account in the database on

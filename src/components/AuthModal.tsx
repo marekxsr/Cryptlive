@@ -6,15 +6,17 @@ import {
 } from '../services/auth'
 
 type AuthModalProps = {
+  initialMode?: 'login' | 'register'
   onClose: () => void
   onSuccess: (user: AuthUser) => void
 }
 
 export default function AuthModal({
+  initialMode = 'login',
   onClose,
   onSuccess,
 }: AuthModalProps) {
-  const [mode, setMode] = useState<'login' | 'register'>('login')
+  const [mode, setMode] = useState<'login' | 'register'>(initialMode)
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')

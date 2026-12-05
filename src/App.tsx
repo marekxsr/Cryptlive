@@ -45,7 +45,8 @@ function formatPrice(price: number): string {
 function App() {
   // Store the currently logged-in user or null if not logged in
   const [user, setUser] = useState<AuthUser | null>(null)
-  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false)
+  const [authMode, setAuthMode] = useState<'login' | 'register' | null>(null)
+  const [isAuthLoading, setIsAuthLoading] = useState(true)
   useEffect(() => {
   let isActive = true
 
@@ -59,6 +60,9 @@ function App() {
       if (isActive) {
         setUser(null)
       }
+    })
+    .finally(() => {
+      if (isActive) setIsAuthLoading(false)
     })
 
   return () => {
@@ -215,7 +219,7 @@ const filteredMarketData = marketData.filter((ticker) => {
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
         user={user}
-        onProfileClick={() => setIsAuthModalOpen(true)}
+        onProfileClick={() => setAuthMode('login')}
         onLogout={async () => {
         try {
           await logoutUser()
@@ -225,18 +229,58 @@ const filteredMarketData = marketData.filter((ticker) => {
         }
       }}
       />
-        {isAuthModalOpen && (
+        {authMode && (
           <AuthModal
-            onClose={() => setIsAuthModalOpen(false)}
+            initialMode={authMode}
+            onClose={() => setAuthMode(null)}
             onSuccess={(loggedInUser) => {
               setUser(loggedInUser)
-              setIsAuthModalOpen(false)
+              setAuthMode(null)
             }}
           />
         )}
 
       {/* Pass the current view and the function to change it as props to the Header component */}
-      {view === 'portfolio' ? (// Render the Portfolio component if the current view is portfolio
+      {view === 'portfolio' ? (
+      isAuthLoading ? (
+        <main className="watchlist-gate">
+          <p role="status">Loading your watchlist...</p>
+        </main>
+      ) : !user ? (
+        <main className="watchlist-gate">
+          <section className="watchlist-gate-content">
+            <div className="watchlist-gate-icon" aria-hidden="true">☆</div>
+            <h1>Your personal watchlist</h1>
+            <p>
+              Sign in or create an account to save your favorite
+              cryptocurrencies and access them across devices.
+            </p>
+            <div className="watchlist-gate-actions">
+              <button
+                type="button"
+                className="watchlist-sign-in"
+                onClick={() => setAuthMode('login')}
+              >
+                Sign in
+              </button>
+              <button
+                type="button"
+                className="watchlist-register"
+                onClick={() => setAuthMode('register')}
+              >
+                Create account
+              </button>
+              <button
+                type="button"
+                className="watchlist-back"
+                onClick={() => setView('market')}
+              >
+                Continue exploring the market
+              </button>
+            </div>
+          </section>
+        </main>
+      ) : (
       <Portfolio
         favorites={favorites}
         marketData={marketData}
@@ -258,6 +302,7 @@ const filteredMarketData = marketData.filter((ticker) => {
           }
         }}
       />
+      )
       ) : (
       <>
       {marketError && <p role="alert">{marketError}</p>}
@@ -312,9 +357,16 @@ const filteredMarketData = marketData.filter((ticker) => {
                       type="button"
                       aria-label={`Favorite ${symbol}`}
                       aria-pressed={favorites.includes(ticker.symbol)}
+                      disabled={isAuthLoading}
+                      onKeyDown={(event) => event.stopPropagation()}
 
                       onClick={async (event) => {
                         event.stopPropagation()
+
+                        if (!user) {
+                          setAuthMode('login')
+                          return
+                        }
 
                         const symbol = ticker.symbol
                         const isFavorite = favorites.includes(symbol)

@@ -975,3 +975,80 @@ svg {
 .trending-icon.bnb {
   background: #f3ba2f;
 }
+
+
+/* Watchlist authentication screen */
+
+.watchlist-gate {
+  min-height: 65vh;
+  display: grid;
+  place-items: center;
+  padding: 48px 24px;
+}
+
+.watchlist-gate-content {
+  width: 100%;
+  max-width: 420px;
+  text-align: center;
+}
+
+.watchlist-gate-icon {
+  font-size: 48px;
+  color: #3b82f6;
+  margin-bottom: 16px;
+}
+
+.watchlist-gate h1 {
+  font-size: 28px;
+  margin: 0 0 12px;
+}
+
+.watchlist-gate p {
+  color: var(--color-text-muted);
+  font-size: 14px;
+  line-height: 1.7;
+  margin-bottom: 24px;
+}
+
+.watchlist-gate-actions {
+  max-width: 280px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.watchlist-gate-actions button {
+  font: inherit;
+  font-size: 14px;
+  padding: 12px 16px;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+.watchlist-sign-in {
+  background: #3b82f6;
+  border: 1px solid #3b82f6;
+  color: #ffffff;
+}
+
+.watchlist-register {
+  background: transparent;
+  border: 1px solid var(--color-border);
+  color: inherit;
+}
+
+.watchlist-back {
+  background: transparent;
+  border: none;
+  color: var(--color-text-muted);
+}
+
+.watchlist-gate-actions button:hover {
+  opacity: 0.85;
+}
+
+.watchlist-gate-actions button:focus-visible {
+  outline: 2px solid #3b82f6;
+  outline-offset: 3px;
+}
