@@ -923,3 +923,26 @@ svg {
   height: 22px;
   font-size: 14px;
 }
+/* Responsive market statistics */
+@media (max-width: 700px) {
+  .market-info {
+    flex-direction: column;
+    gap: 24px;
+    padding: 20px 0;
+  }
+
+  .market-stats {
+    width: 100%;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 16px;
+  }
+
+  .market-stat {
+    min-width: 0;
+  }
+
+  .market-stat strong {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
