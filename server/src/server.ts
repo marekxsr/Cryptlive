@@ -1,3 +1,4 @@
+import path from 'node:path'
 import express from 'express'
 import cors from 'cors'
 import { sessionMiddleware } from './session'
@@ -10,13 +11,20 @@ import helmet from 'helmet'
 
 
 const app = express()
-const PORT = 3001
+const PORT = Number(process.env.PORT || 3001)
+const isProduction = process.env.NODE_ENV === 'production'
+
+if (isProduction) {
+  app.set('trust proxy', 1)
+}
 // add security headers
 app.use(helmet())
-app.use(cors({
-  origin: 'http://localhost:5173',
-  credentials: true,
-}))
+if (!isProduction) {
+  app.use(cors({
+    origin: 'http://localhost:5173',
+    credentials: true,
+  }))
+}
 app.use(express.json())
 
 //postgreSQL-backed user sessions
@@ -94,8 +102,13 @@ app.get('/api/market-history', async (req, res) => {
   }
 })
 
+// Serve the compiled frontend in production.
+if (isProduction) {
+  app.use(express.static(path.resolve(__dirname, '../../dist')))
+}
+
 krakenService.connect()
 
-app.listen(PORT, () => {
+app.listen(PORT, '0.0.0.0', () => {
   console.log(`Server running on http://localhost:${PORT}`)
 })
