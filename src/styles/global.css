@@ -946,3 +946,20 @@ svg {
     overflow-wrap: anywhere;
   }
 }
+
+/* Missing trending coin colors */
+.trending-icon.eth {
+  background: #627eea;
+}
+
+.trending-icon.sol {
+  background: #111111;
+}
+
+.trending-icon.ada {
+  background: #3468d4;
+}
+
+.trending-icon.bnb {
+  background: #f3ba2f;
+}
