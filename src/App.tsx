@@ -108,6 +108,12 @@ useEffect(() => {
     (ticker) => ticker.symbol === selectedSymbol,
   )
 
+  // Select the top five assets by 24-hour price change.
+const trendingAssets = [...marketData]
+  .filter((ticker) => assetDetails[ticker.symbol])
+  .sort((a, b) => b.changePct - a.changePct)
+  .slice(0, 5)
+
   // Filter available cryptocurrencies by symbol or name.
 const filteredMarketData = marketData.filter((ticker) => {
   const asset = assetDetails[ticker.symbol]
@@ -345,7 +351,7 @@ const filteredMarketData = marketData.filter((ticker) => {
             {/* Chart section */}
             <div className="market-info">
               <div className="market-main">
-                <div className="market-name">{selectedTicker?.symbol ?? '—'} / USD</div>
+                <div className="market-name">{selectedTicker?.symbol ?? selectedSymbol}</div>
 
                 <div className="market-price">
                   {selectedTicker ? formatPrice(selectedTicker.last) : '—'}
@@ -364,27 +370,37 @@ const filteredMarketData = marketData.filter((ticker) => {
                 </div>
               </div>
 
-              <div className="market-stats">
-                <div className="market-stat">
-                  <span>MARKET CAP</span>
-                  <strong>$2.26T</strong>
-                </div>
-
-                <div className="market-stat">
-                  <span>24H VOLUME</span>
-                  <strong>$48.31B</strong>
-                </div>
-
-                <div className="market-stat">
-                  <span>24H HIGH</span>
-                  <strong>$115,321.18</strong>
-                </div>
-
-                <div className="market-stat">
-                  <span>24H LOW</span>
-                  <strong>$111,842.00</strong>
-                </div>
+            <div className="market-stats">
+              <div className="market-stat">
+                <span>MARKET CAP</span>
+                <strong>N/A</strong>
               </div>
+
+              <div className="market-stat">
+                <span>24H VOLUME</span>
+                <strong>
+                  {selectedTicker
+                    ? `${selectedTicker.volume.toLocaleString('en-US', {
+                        maximumFractionDigits: 2,
+                      })} ${selectedTicker.symbol.split('/')[0]}`
+                    : '—'}
+                </strong>
+              </div>
+
+              <div className="market-stat">
+                <span>24H HIGH</span>
+                <strong>
+                  {selectedTicker ? formatPrice(selectedTicker.high) : '—'}
+                </strong>
+              </div>
+
+              <div className="market-stat">
+                <span>24H LOW</span>
+                <strong>
+                  {selectedTicker ? formatPrice(selectedTicker.low) : '—'}
+                </strong>
+              </div>
+            </div>
             </div>
 
                         {/* Display historical Bitcoin prices from Kraken */}
@@ -417,90 +433,43 @@ const filteredMarketData = marketData.filter((ticker) => {
           </section>
 
           <aside className="trending-sidebar">
-            <p className="trending-title">TRENDING</p>
+            <h2 className="trending-title">TRENDING</h2>
 
             <div className="trending-list">
+              {trendingAssets.map((ticker) => {
+                const asset = assetDetails[ticker.symbol]
+                const isPositive = ticker.changePct >= 0
 
-              <div
-                className="trending-row"
-                onClick={() => setSelectedSymbol('LINK/USD')}
-                role="button"
-                tabIndex={0}
-              >
-                <div className="trending-icon link">⬡</div>
+                return (
+                  <div
+                    key={ticker.symbol}
+                    className="trending-row"
+                    onClick={() => setSelectedSymbol(ticker.symbol)}
+                    role="button"
+                    tabIndex={0}
+                    onKeyDown={(event) => {
+                      if (event.key === 'Enter' || event.key === ' ') {
+                        event.preventDefault()
+                        setSelectedSymbol(ticker.symbol)
+                      }
+                    }}
+                  >
+                    <div className={`trending-icon ${asset.className}`}>
+                      {asset.icon}
+                    </div>
 
-                <div className="trending-info">
-                  <strong>LINK</strong>
-                  <span>Chainlink</span>
-                </div>
+                    <div className="trending-info">
+                      <strong>{ticker.symbol.split('/')[0]}</strong>
+                      <span>{asset.name}</span>
+                    </div>
 
-                <span className="positive">+6.44%</span>
-              </div>
-
-              <div
-                className="trending-row"
-                onClick={() => setSelectedSymbol('DOGE/USD')}
-                role="button"
-                tabIndex={0}
-              >
-                <div className="trending-icon doge">Ð</div>
-
-                <div className="trending-info">
-                  <strong>DOGE</strong>
-                  <span>Dogecoin</span>
-                </div>
-
-                <span className="positive">+5.12%</span>
-              </div>
-
-              <div
-                className="trending-row"
-                onClick={() => setSelectedSymbol('AVAX/USD')}
-                role="button"
-                tabIndex={0}
-              >
-                <div className="trending-icon avax">A</div>
-
-                <div className="trending-info">
-                  <strong>AVAX</strong>
-                  <span>Avalanche</span>
-                </div>
-
-                <span className="positive">+4.31%</span>
-              </div>
-
-                <div
-                  className="trending-row"
-                  onClick={() => setSelectedSymbol('XRP/USD')}
-                  role="button"
-                  tabIndex={0}
-                >
-                <div className="trending-icon xrp">X</div>
-
-                <div className="trending-info">
-                  <strong>XRP</strong>
-                  <span>XRP</span>
-                </div>
-
-                <span className="positive">+3.21%</span>
-              </div>
-
-              <div
-                className="trending-row"
-                onClick={() => setSelectedSymbol('BTC/USD')}
-                role="button"
-                tabIndex={0}
-              >
-                <div className="trending-icon btc">₿</div>
-
-                <div className="trending-info">
-                  <strong>BTC</strong>
-                  <span>Bitcoin</span>
-                </div>
-
-                <span className="positive">+2.48%</span>
-              </div>
-
+                    <span className={isPositive ? 'positive' : 'negative'}>
+                      {isPositive ? '+' : ''}
+                      {ticker.changePct.toFixed(2)}%
+                    </span>
+                  </div>
+                )
+              })}
             </div>
           </aside>
 
