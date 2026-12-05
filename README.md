@@ -49,6 +49,11 @@ real-time market prices, interactive charts and personal watchlists.
 - Helmet
 - express-rate-limit
 
+### Testing
+
+- Playwright
+- Lighthouse
+
 ## Architecture
 
 Cryptlive uses a client-server architecture.
@@ -157,15 +162,54 @@ and a robots.txt file.
 
 ## Testing
 
-The application has been tested for:
+Cryptlive includes 12 automated end-to-end tests using Playwright.
 
+The tests cover:
+
+- Market dashboard and cryptocurrency prices
+- Cryptocurrency selection and chart timeframes
+- Responsive mobile layout
 - User registration and authentication
-- Watchlist functionality
-- Market data updates
-- Responsive layout
-- Production build
+- Invalid login handling
+- Session persistence
+- Adding and removing watchlist assets
+- User logout
+
+### Install the test browser
+
+```bash
+npx playwright install chromium
+```
+
+### Run automated tests
+
+```bash
+npm test
+```
+
+### Interactive testing
+
+```bash
+npm run test:ui
+```
+
+### View the HTML test report
+
+```bash
+npm run test:report
+```
+
+All 12 automated tests passed in Chromium, and the production
+build completed successfully.
+
+Authentication tests create a new account in the database on
+each full run. Use a separate test database.
+
+Additional testing includes:
+
 - HTTP security headers
 - Login rate limiting
+- Dependency security audits
 
 Lighthouse was used to evaluate performance, accessibility,
 best practices and SEO.
