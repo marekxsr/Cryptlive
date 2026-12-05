@@ -6,11 +6,13 @@ import { fetchMarketHistory } from './services/marketHistory'
 import { pool } from './db'
 import authRoutes from './routes-auth'
 import favoritesRoutes from './routes-favorites'
+import helmet from 'helmet'
 
 
 const app = express()
 const PORT = 3001
-
+// add security headers
+app.use(helmet())
 app.use(cors({
   origin: 'http://localhost:5173',
   credentials: true,

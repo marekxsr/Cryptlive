@@ -1,11 +1,34 @@
 import { Router } from 'express'
 import bcrypt from 'bcrypt'
 import { pool } from './db'
+import rateLimit from 'express-rate-limit'
 
 const router = Router()
 
+// limit repeated login attempts
+const loginLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 10,
+  standardHeaders: true,
+  legacyHeaders: false,
+  skipSuccessfulRequests: true,
+  message: {
+    error: 'Too many login attempts. Please try again later.',
+  },
+})
+
+// Limit account registration requests
+const registerLimiter = rateLimit({
+  windowMs: 15 * 60 * 1000,
+  limit: 5,
+  standardHeaders: true,
+  legacyHeaders: false,
+  message: {
+    error: 'Too many registration attempts. Please try again later.',
+  },
+})
 //register a new user
-router.post('/register', async (req, res) => {
+router.post('/register', registerLimiter, async (req, res) => {
   const { username, email, password } = req.body
 
   if (
@@ -84,7 +107,7 @@ router.post('/register', async (req, res) => {
 })
 
 //log in an existing user
-router.post('/login', async (req, res) => {
+router.post('/login', loginLimiter, async (req, res) => {
   const { email, password } = req.body
 
   if (
